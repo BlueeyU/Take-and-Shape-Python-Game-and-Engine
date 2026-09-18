@@ -29,16 +29,24 @@ class Vector2:
     y: float
 
     def __add__(self, other):
-        return Vector2(self.x + other.x, self.y + other.y)
+        if isinstance(other, Vector2):
+            return Vector2(self.x + other.x, self.y + other.y)
+        return Vector2(self.x + other, self.y + other)
 
     def __sub__(self, other):
-        return Vector2(self.x - other.x, self.y - other.y)
+        if isinstance(other, Vector2):
+            return Vector2(self.x - other.x, self.y - other.y)
+        return Vector2(self.x - other, self.y - other)
 
     def __mul__(self, other):
-        return Vector2(self.x * other.x, self.y * other.y)
+        if isinstance(other, Vector2):
+            return Vector2(self.x * other.x, self.y * other.y)
+        return Vector2(self.x * other, self.y * other)
 
     def __truediv__(self, other):
-        return Vector2(self.x / other.x, self.y / other.y)
+        if isinstance(other, Vector2):
+            return Vector2(self.x / other.x, self.y / other.y)
+        return Vector2(self.x / other, self.y / other)
 
 @dataclass
 class Vector3:
@@ -47,11 +55,19 @@ class Vector3:
     z: float
 
 @dataclass
-class Rectangle:
+class Rect:
     left: float
     right: float
     top: float
     bottom: float
+
+    @property
+    def centerX(self):
+        return self.left / 2
+
+    @property
+    def centerY(self):
+        return self.top / 2
 
 class Degrees:
     def __init__(self, degree: float):

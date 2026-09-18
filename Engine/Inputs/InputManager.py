@@ -92,10 +92,14 @@ class InputManager:
     MousePosition: tuple = field(default_factory=tuple)
 
     KeyBindings: dict = field(default_factory=dict)
+    MouseBindings: dict = field(default_factory=dict)
 
     def ActionBind(self, bind: InputAction, key: Key | MouseButton):
-        if bind not in self.KeyBindings.keys():
-            self.KeyBindings[bind] = key
+        if bind not in self.KeyBindings.keys() and bind not in self.MouseBindings.keys():
+            if isinstance(key, Key):
+                self.KeyBindings[bind] = key
+            else:
+                self.MouseBindings[bind] = key
         else:
             raise Exception(f"Key {bind} already bound to a different Key!")
 
@@ -138,33 +142,37 @@ class InputManager:
 
         return False
 
-    def Axis(self, bindX: InputAction, bindY: InputAction):
+    def Axis1D(self, left: InputAction, right: InputAction):
+        return ((1 if self.IsActionDown(right) else 0) -
+                (1 if self.IsActionDown(left) else 0))
+
+    def Axis2D(self, left: InputAction, right: InputAction, up: InputAction, down: InputAction):
         return math.Util.normalize(
-            1 if self.IsActionPressed(bindX) else 0,
-            1 if self.IsActionPressed(bindY) else 0
+            (1 if self.IsActionDown(right) else 0) - (1 if self.IsActionDown(left) else 0),
+            (1 if self.IsActionDown(down) else 0) - (1 if self.IsActionDown(up) else 0)
         )
 
     def update(self):
         self.PreviousKeys = self.Keys.copy()
         self.MousePreviousKeys = self.MouseKeys.copy()
 
-        self.processEvents()
+        self.ProcessEvents()
 
-    def processEvents(self):
+    def ProcessEvents(self):
         keyStates = pygame.key.get_pressed()
 
         self.Keys = {
-            key
-            for key in range(len(keyStates))
-            if keyStates[key]
+            pygame.key.key_code(key.value)
+            for key in self.KeyBindings.values()
+            if keyStates[key.value]
         }
 
         mouseStates = pygame.mouse.get_pressed()
 
         self.MouseKeys = {
-            button
-            for button in range(len(mouseStates))
-            if mouseStates[button]
+            pygame.key.key_code(button.value)
+            for button in self.MouseBindings.values()
+            if mouseStates[button.value]
         }
 
         self.MousePosition = pygame.mouse.get_pos()
