@@ -1,54 +1,76 @@
 from Core.EngineContext import EngineContext
 from Core.Scenes import Scene
-from Engine.Inputs.InputManager import InputAction
+from Inputs.InputManager import InputAction
 from Engine.ECS import Component
 
+from Engine.Math import Math as math
+vec2 = math.Vector2
+
 class Script:
-    def __init__(self, entityID):
-        self.entityID: int = entityID
+    def __init__(self):
+        self.entityID: int | None = None
+        self.EngineContext: EngineContext | None = None
+        self.Scene: Scene | None = None
+
+        self.registrated: bool = False
+
+    def register(self, entityID: int, enginecontext: EngineContext, scene: Scene):
+        if not self.registrated:
+            self.entityID = entityID
+            self.EngineContext = enginecontext
+            self.Scene = scene
+
+            self.registrated = True
+        else:
+            raise Exception("Entity already registered")
+
+    def onStart(self):
         pass
 
-    def _onStart(self, enginecontext: EngineContext, scene: Scene):
+    def onEnd(self):
         pass
 
-    def _onEnd(self, enginecontext: EngineContext, scene: Scene):
+    def onEvent(self):
         pass
 
-    def _tick(self, enginecontext: EngineContext, scene: Scene): # Ticks at the current Framerate, can use Transform, Velocity, Acceleration, Collider and Sprite
+    def onTrigger(self):
         pass
 
-    def _physicsTick(self, enginecontext: EngineContext, scene: Scene): # Ticks at the physics Tickrate, can use Transform, Velocity, Acceleration, Collider and Sprite
+    def onDestroy(self):
         pass
 
-    def _specialTick(self, enginecontext: EngineContext, scene: Scene): # Ticks at a custom Tickrate, can use every Component but is lesser performing
+    def execute(self):
         pass
-
-    def _onEvent(self, enginecontext: EngineContext, scene: Scene):
-        pass
-
-    def _trigger(self, enginecontext: EngineContext, scene: Scene):
-        pass
-
-    def _onDestroy(self, enginecontext: EngineContext, scene: Scene):
-        pass
-
 
 class PlayerScript(Script):
-    def __init__(self, entityID):
-        super().__init__(entityID)
+    def execute(self):
+        if self.Scene is not None:
+            scene: Scene = self.Scene
+        else:
+            raise Exception("Scene not a Scene")
 
-    def _physicsTick(self, enginecontext: EngineContext, scene: Scene):
+        if self.EngineContext is not None:
+            enginecontext: EngineContext  = self.EngineContext
+        else:
+            raise Exception("EngineContext not an EngineContext")
+
+        if self.entityID is not None:
+            entityID: int  = self.entityID
+        else:
+            raise Exception("EntityID not an Integer")
+
         ComponentManager = scene.ComponentManager
         transform, velocity, speed = ComponentManager.getComponent(
-            self.entityID,
+            entityID,
             Component.Transform, Component.Velocity, Component.Speed
         )
+
+        self.Scene.Camera.position = vec2(transform.position.x - self.EngineContext.RenderContext.Display.width / 2, transform.position.y - self.EngineContext.RenderContext.Display.height / 2)
 
         axis = enginecontext.InputManager.Axis2D(
             InputAction.MoveLeft, InputAction.MoveRight,
             InputAction.MoveForward, InputAction.MoveBackward
         )
 
-
-        velocity.x = axis[0] * speed
-        velocity.y = axis[1] * speed
+        velocity.velocity.x = axis[0] * speed.speed
+        velocity.velocity.y = axis[1] * speed.speed

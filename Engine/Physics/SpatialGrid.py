@@ -1,4 +1,4 @@
-
+from Assets.AssetManager import Access
 from Engine.ECS import Component
 from Math import Math as math
 from itertools import product
@@ -42,7 +42,7 @@ class SpatialGrid:
 
             if entity in colliderEntities and entity in spriteEntities:
                 spriteTexture = componentManager.getComponent(entity, Component.Sprite).textureName
-                sprite = assetManager.getAsset(spriteTexture)
+                sprite = assetManager.Access.getTexture(spriteTexture)
 
                 col = componentManager.getComponent(entity, Component.Collider)
 
@@ -57,7 +57,7 @@ class SpatialGrid:
 
             if entity in spriteEntities:
                 spriteTexture = componentManager.getComponent(entity, Component.Sprite).textureName
-                sprite = assetManager.getAsset(spriteTexture)
+                sprite = assetManager.Access.getTexture(spriteTexture)
 
                 self.insertEntity(entity, math.Vector2(pos.x, pos.y), math.Vector2(sprite.width, sprite.height))
                 continue

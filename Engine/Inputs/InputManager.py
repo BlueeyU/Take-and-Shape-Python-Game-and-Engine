@@ -95,23 +95,31 @@ class InputManager:
     MouseBindings: dict = field(default_factory=dict)
 
     def ActionBind(self, bind: InputAction, key: Key | MouseButton):
-        if bind not in self.KeyBindings.keys() and bind not in self.MouseBindings.keys():
-            if isinstance(key, Key):
-                self.KeyBindings[bind] = key
-            else:
-                self.MouseBindings[bind] = key
+        if isinstance(key, Key):
+            if bind in self.KeyBindings:
+                raise Exception(f"{bind} already bound!")
+
+            self.KeyBindings[bind] = key
+
+        elif isinstance(key, MouseButton):
+            if bind in self.MouseBindings:
+                raise Exception(f"{bind} already bound!")
+
+            self.MouseBindings[bind] = key
+
         else:
-            raise Exception(f"Key {bind} already bound to a different Key!")
+            raise TypeError(f"Unsupported input type: {type(key)}")
 
     def IsActionPressed(self, bind: InputAction):
         key = self.KeyBindings.get(bind)
 
+        if key is None:
+            key = self.MouseBindings.get(bind)
+
         if isinstance(key, Key):
-            key = key.value
             return key in self.Keys and key not in self.PreviousKeys
 
         if isinstance(key, MouseButton):
-            key = key.value
             return key in self.MouseKeys and key not in self.MousePreviousKeys
 
         return False
@@ -119,12 +127,13 @@ class InputManager:
     def IsActionReleased(self, bind: InputAction):
         key = self.KeyBindings.get(bind)
 
+        if key is None:
+            key = self.MouseBindings.get(bind)
+
         if isinstance(key, Key):
-            key = key.value
             return key not in self.Keys and key in self.PreviousKeys
 
         if isinstance(key, MouseButton):
-            key = key.value
             return key not in self.MouseKeys and key in self.MousePreviousKeys
 
         return False
@@ -132,12 +141,13 @@ class InputManager:
     def IsActionDown(self, bind: InputAction):
         key = self.KeyBindings.get(bind)
 
+        if key is None:
+            key = self.MouseBindings.get(bind)
+
         if isinstance(key, Key):
-            key = key.value
             return key in self.Keys
 
         if isinstance(key, MouseButton):
-            key = key.value
             return key in self.MouseKeys
 
         return False
@@ -162,17 +172,17 @@ class InputManager:
         keyStates = pygame.key.get_pressed()
 
         self.Keys = {
-            pygame.key.key_code(key.value)
+            key
             for key in self.KeyBindings.values()
             if keyStates[key.value]
         }
 
-        mouseStates = pygame.mouse.get_pressed()
+        mouseStates = pygame.mouse.get_pressed(num_buttons = 5)
 
         self.MouseKeys = {
-            pygame.key.key_code(button.value)
+            button
             for button in self.MouseBindings.values()
-            if mouseStates[button.value]
+            if button.value <= 5 and mouseStates[button.value - 1]
         }
 
         self.MousePosition = pygame.mouse.get_pos()

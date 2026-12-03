@@ -39,6 +39,11 @@ class MovementSystem(System):
             Component.Transform, Component.Velocity
         )
 
+        colliderEntities = self.Scene.ComponentManager.queryNearestEntities(
+            nearestEntities,
+            Component.Collider
+        )
+
         for entity in entities:
             transform, velocity = self.Scene.ComponentManager.getComponent(
                 entity,
@@ -47,6 +52,22 @@ class MovementSystem(System):
 
             transform.position.x += velocity.velocity.x * self.EngineContext.Time.deltaTime
             transform.position.y += velocity.velocity.y * self.EngineContext.Time.deltaTime
+
+            if entity in colliderEntities:
+                collider = self.Scene.ComponentManager.getComponent(
+                    entity,
+                Component.Collider
+                )
+
+                self.Scene.SpatialGrid.update(
+                    entity,
+                    transform.position,
+                    vec2(collider.width, collider.height))
+
+            else:
+                self.Scene.SpatialGrid.update(
+                    entity,
+                    transform.position)
 
 class AccelerationSystem(System):
     def __init__(self, enginecontext: EngineContext, scene: Scene):
@@ -270,8 +291,8 @@ class RenderingSystem(System):
         cameraPosition = vec2(camera.position.x, camera.position.y)
 
         nearestEntities = self.Scene.SpatialGrid.nearestEntities(
-            cameraPosition - vec2(display.width / 2, display.height / 2),
-            cameraPosition + vec2(display.width * 1.5, display.height * 1.5)
+            (cameraPosition - vec2(display.width / 2, display.height / 2)),
+            (cameraPosition + vec2(display.width * 1.5, display.height * 1.5))
         )
 
         entities = list(
@@ -346,5 +367,34 @@ class ScriptSystem(System):
     def __init__(self, enginecontext: EngineContext, scene: Scene):
         super().__init__(enginecontext, scene)
 
+    def setupScripts(self):
+        entities = list(
+            self.Scene.ComponentManager.query(
+                Component.Script
+            )
+        )
+
+        for entity in entities:
+            script = self.Scene.ComponentManager.getComponent(
+                entity,
+                Component.Script
+            )
+
+            script.onStart()
+
     def update(self):
-        pass
+        entities = list(
+            self.Scene.ComponentManager.query(
+                Component.Script
+            )
+        )
+
+        for entity in entities:
+            script = self.Scene.ComponentManager.getComponent(
+                entity,
+                Component.Script
+            ).script
+
+            for executable in script:
+
+                executable.execute()

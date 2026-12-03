@@ -52,7 +52,7 @@ class Game:
             self.RUNNING = False
 
         for scene in self.SceneManager.LoadedScenes:
-            scene._onStop()
+            scene.onStop()
 
         self.EngineContext.SaveManager.save(
             self.EngineContext.Logger.saveLog(), "save"

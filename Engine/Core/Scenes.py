@@ -26,13 +26,13 @@ class Scene:
 
     loaded: bool = False
 
-    def _defineAttributes(self, *args):
+    def defineAttributes(self, *args):
         pass
 
-    def _onStart(self):
+    def onStart(self):
         pass
 
-    def _onStop(self):
+    def onStop(self):
         pass
 
     def construct(self):
@@ -54,8 +54,9 @@ class Scene:
     def addEntityAtRuntime(self, *components):
         entity = self.EntityManager.createEntity()
         self.ComponentManager.addComponents(entity, *components)
+        return entity
 
-    def addEntityToQueue(self, *components):
+    def addEntityToQueue(self, *components): # NEEDS TO GET UPDATED
         self.entityQueue.append(components)
 
 @dataclass
@@ -90,7 +91,7 @@ class SceneManager:
         if scene not in self.UnloadedScenes or scene in self.LoadedScenes:
             return
 
-        scene._onStart()
+        scene.onStart()
         scene.construct()
 
         self.LoadedScenes.append(scene)
@@ -103,7 +104,7 @@ class SceneManager:
         if scene in self.UnloadedScenes or scene not in self.LoadedScenes:
             return
 
-        scene._onStop()
+        scene.onStop()
 
         self.UnloadedScenes.append(scene)
         self.LoadedScenes.remove(scene)

@@ -10,7 +10,7 @@ class SceneRegistry:
     @staticmethod
     def register(scenemanager: SceneManager, enginecontext: EngineContext):
         Main_Menu_Scene = MainMenuScene()
-        Main_Menu_Scene._defineAttributes(enginecontext)
+        Main_Menu_Scene.defineAttributes(enginecontext)
 
         scenemanager.addScene(
             Main_Menu_Scene
